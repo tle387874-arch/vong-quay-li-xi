@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vòng Quay Lì Xì Tết</title>
+
+<style>
+body{
+text-align:center;
+font-family:Arial;
+background:linear-gradient(45deg,#b30000,#ff1a1a);
+color:white;
+margin:0;
+padding:0;
+}
+.container{
+margin-top:20px;
+}
+input{
+padding:10px;
+font-size:16px;
+border-radius:5px;
+border:none;
+}
+button{
+padding:12px 25px;
+font-size:18px;
+background:gold;
+border:none;
+border-radius:8px;
+cursor:pointer;
+margin-top:10px;
+}
+#wheel{
+margin-top:20px;
+transition:transform 4s ease-out;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>🎉 Vòng Quay Lì Xì Tết 🎉</h1>
+
+<input type="text" id="phone" placeholder="Nhập số điện thoại"><br>
+<button onclick="spin()">Quay ngay</button>
+
+<br>
+<canvas id="wheel" width="400" height="400"></canvas>
+
+<h2 id="result"></h2>
+</div>
+
+<script>
+
+const segments = [
+{value:"5k", weight:17.5},
+{value:"10k", weight:17.5},
+{value:"20k", weight:17.5},
+{value:"30k", weight:17.5},
+{value:"50k", weight:30}
+];
+
+const canvas=document.getElementById("wheel");
+const ctx=canvas.getContext("2d");
+const radius=200;
+const center=200;
+
+function drawWheel(){
+let start=0;
+segments.forEach(seg=>{
+let angle=(seg.weight/100)*2*Math.PI;
+
+ctx.beginPath();
+ctx.moveTo(center,center);
+ctx.arc(center,center,radius,start,start+angle);
+ctx.fillStyle=`hsl(${Math.random()*360},70%,50%)`;
+ctx.fill();
+
+ctx.save();
+ctx.translate(center,center);
+ctx.rotate(start+angle/2);
+ctx.fillStyle="white";
+ctx.font="bold 18px Arial";
+ctx.fillText(seg.value,100,10);
+ctx.restore();
+
+start+=angle;
+});
+}
+drawWheel();
+
+function weightedRandom(){
+let total=segments.reduce((sum,s)=>sum+s.weight,0);
+let rand=Math.random()*total;
+
+for(let s of segments){
+if(rand<s.weight) return s.value;
+rand-=s.weight;
+}
+}
+
+function spin(){
+
+let phone=document.getElementById("phone").value;
+if(!phone) return alert("Nhập số điện thoại!");
+
+if(localStorage.getItem("spin_"+phone)){
+return alert("Số này đã quay rồi!");
+}
+
+let endDate=new Date("2026-02-20T23:59:59");
+if(new Date()>endDate){
+return alert("Chương trình đã kết thúc!");
+}
+
+let prize=weightedRandom();
+
+let randomDeg=Math.floor(Math.random()*360)+1440;
+canvas.style.transform=`rotate(${randomDeg}deg)`;
+
+setTimeout(()=>{
+document.getElementById("result").innerHTML=
+"Bạn nhận được lì xì "+prize+"👻";
+localStorage.setItem("spin_"+phone,"done");
+},4000);
+}
+
+</script>
+
+</body>
+</html>
